@@ -1,0 +1,187 @@
+/* Gallery viewport */
+.lanchi-diagonal-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #f0ede9;
+  isolation: isolate;
+  z-index: 0;
+}
+
+/* Centering only */
+.lanchi-diagonal-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--canvas-size);
+  height: var(--canvas-size);
+  transform: translate(-50%, -50%);
+}
+
+/* Rotation only */
+.lanchi-diagonal-canvas {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: stretch;
+  gap: var(--card-gap);
+  transform: rotate(-45deg);
+  transform-origin: center;
+}
+
+/* Individual vertical columns */
+.lanchi-diagonal-lane {
+  width: var(--card-width);
+  height: 100%;
+  flex: 0 0 var(--card-width);
+  overflow: hidden;
+}
+
+/* Movement only */
+.lanchi-diagonal-strip {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  animation: lanchiDiagonalTravel 42s linear infinite;
+  will-change: transform;
+}
+
+.lanchi-diagonal-strip.is-reverse {
+  animation-direction: reverse;
+}
+
+/* Identical repeated sequences */
+.lanchi-diagonal-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  padding-bottom: var(--card-gap);
+  flex-shrink: 0;
+}
+
+/* Portrait cards */
+.lanchi-diagonal-card {
+  width: var(--card-width);
+  height: var(--card-height);
+  flex-shrink: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #eae3da;
+}
+
+/* Complete image visibility */
+.lanchi-diagonal-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* Seamless vertical movement */
+@keyframes lanchiDiagonalTravel {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+/* Pause controls */
+.lanchi-diagonal-viewport[data-paused="true"] .lanchi-diagonal-strip {
+  animation-play-state: paused;
+}
+
+.lanchi-diagonal-pause {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 20;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: #8b5037;
+  cursor: pointer;
+}
+
+/* Mobile Hero Gallery - Fixed Layout */
+@media (max-width: 1023px) {
+
+  .lanchi-diagonal-viewport {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: 340px !important;
+    overflow: hidden;
+    background: #f0ede9;
+    isolation: isolate;
+    z-index: 0;
+    border-radius: 12px;
+  }
+
+  .lanchi-diagonal-center {
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    width: var(--canvas-size) !important;
+    height: var(--canvas-size) !important;
+    transform: translate(-50%, -50%) !important;
+  }
+
+  .lanchi-diagonal-canvas {
+    display: flex;
+    flex-direction: row;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0;
+    justify-content: center;
+    align-items: stretch;
+    gap: var(--card-gap);
+    transform: rotate(-45deg) !important;
+    transform-origin: center;
+  }
+
+  .lanchi-diagonal-lane {
+    width: var(--card-width) !important;
+    height: 100%;
+    flex: 0 0 var(--card-width) !important;
+    overflow: hidden;
+  }
+
+  .lanchi-diagonal-strip {
+    width: 100%;
+    animation-duration: 30s;
+    will-change: transform;
+  }
+
+  .lanchi-diagonal-card {
+    width: var(--card-width);
+    height: var(--card-height);
+    flex-shrink: 0;
+  }
+
+  .lanchi-diagonal-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .lanchi-diagonal-strip {
+    animation: none;
+  }
+}

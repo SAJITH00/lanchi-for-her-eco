@@ -56,7 +56,7 @@ export default function Navbar() {
               className="flex shrink-0 items-center gap-2"
             >
               <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXN2Lmppat1moCJQLsulEN5n_fFQUUCckP7OIJjtjJsh6v2NA3nfhAyIw6YyqQhrN1DSdPeN_8He7FIDg2bPzd6ABJATRCLfOb5aeTsLtn4DTBdapTi7RjHQ9QMnIKkqT6QaaRMxM3Rpzk3T-nQGlKlUj0wxXzorTE7i8neZZBYCPu7yCe0IzAn-h8YNXbsUdtb_eu3B1FSFa997DvtYuWsDW1MA9RIXtgNirRO1u9eOzjrI0GMjExog"
+                src="/lanchi%20logo.png"
                 alt="LANCHI FOR HER Logo"
                 className="h-9 w-auto object-contain"
               />
@@ -150,52 +150,6 @@ export default function Navbar() {
             </div>
           </div>
         </div>
-
-        {/* MOBILE ICON NAVIGATION */}
-        <nav
-          className="border-t border-white/10 bg-[#8B5037] lg:hidden"
-          aria-label="Mobile navigation"
-        >
-          <div className="mx-auto flex max-w-lg items-center justify-around px-1 py-2">
-
-            {navItems.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                className={({ isActive }) =>
-                  `flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-1 transition-colors duration-300 ${
-                    isActive
-                      ? 'text-white'
-                      : 'text-white hover:text-[#ebbb83]'
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <span
-                      className="material-symbols-outlined text-[21px]"
-                    >
-                      {item.icon}
-                    </span>
-
-                    <span
-                      className={`text-[10px] ${
-                        isActive ? 'font-semibold' : 'font-medium'
-                      }`}
-                    >
-                      {item.label}
-                    </span>
-
-                    {isActive && (
-                      <span className="h-[2px] w-5 rounded-full bg-white" />
-                    )}
-                  </>
-                )}
-              </NavLink>
-            ))}
-
-          </div>
-        </nav>
       </header>
 
       {/* GLOBAL SEARCH MODAL */}

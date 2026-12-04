@@ -1,7 +1,7 @@
 import React from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
-import IntroScreen from './components/IntroScreen';
+import SplashScreen from './components/SplashScreen';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import ProductPage from './pages/ProductPage';
@@ -15,7 +15,7 @@ import LoginPage from './pages/LoginPage';
 export default function App() {
   return (
     <AppProvider>
-      <IntroScreen />
+      <SplashScreen />
       <Router>
         <Routes>
           <Route path="/" element={<Layout />}>

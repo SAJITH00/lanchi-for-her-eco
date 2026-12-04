@@ -1,17 +1,63 @@
-
 /* =========================================
    LANCHI FOR HER - HOMEPAGE ANIMATIONS
    GSAP + SCROLLTRIGGER
 ========================================= */
 
+:root {
+  --navbar-height: 68px;
+  --mobile-navbar-height: 68px;
+  --mobile-bottom-nav-height: 68px;
+}
+
+/* Main home container - must not create scroll container issues */
 .lanchi-home {
   width: 100%;
-  overflow: clip;
+  overflow-x: clip;
+  overflow-y: visible;
   background: #fff;
+  height: auto;
+  position: relative;
+}
+
+/* Sticky scroll container - holds hero and promo sections */
+.sticky-scroll-container {
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+  background-color: #fff;
+}
+
+/* Hero section with sticky positioning */
+/* z-index: 1 - stays below the scrolling content so it can be covered */
+.sticky-hero {
+  position: sticky;
+  top: var(--navbar-height);
+  z-index: 1;
+  background-color: #F0EDE9;
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+}
+
+/* Scroll foreground - the promo section that overlaps the hero */
+/* z-index: 10 - above the pinned hero so it can cover it during scroll */
+.scroll-foreground {
+  position: relative;
+  z-index: 10;
+  background-color: #fff;
+  width: 100%;
+}
+
+/* Promo overlay section */
+.overlay-promo {
+  position: relative;
+  z-index: 10;
+  background-color: white;
+  width: 100%;
 }
 
 /* =========================================
-   HOME CONTENT
+   HERO SECTION
 ========================================= */
 
 .home-content {
@@ -20,7 +66,6 @@
 }
 
 .hero-section {
-  position: relative;
   overflow: hidden;
 }
 
@@ -326,11 +371,33 @@
   pointer-events: none;
 }
 
-/* =========================================
-   RESPONSIVE DESIGN
-========================================= */
+/* Reduce animation complexity on mobile */
 
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
+  .promo-card {
+    will-change: transform;
+  }
+
+  .category-card {
+    will-change: transform;
+  }
+
+  .product-card {
+    will-change: transform;
+  }
+
+  .testimonial-card {
+    will-change: transform;
+  }
+
+  .category-image img {
+    transition: transform 0.3s ease;
+  }
+
+  .product-image img {
+    transition: transform 0.3s ease;
+  }
+
   .splash-logo {
     letter-spacing: 3px;
   }
@@ -366,6 +433,16 @@
 
   .testimonial-card:hover {
     transform: translateY(-3px);
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-stats dt {
+    font-size: 12px !important;
+  }
+
+  .hero-stats dd {
+    font-size: 10px !important;
   }
 }
 
@@ -405,13 +482,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lanchi-home *,
-  .lanchi-home *::before,
-  .lanchi-home *::after {
+  .lanchi-home *:before,
+  .lanchi-home *:after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
 }
+
 /* =========================================
    MOBILE PRODUCT GRID - 2 PRODUCTS PER ROW
 ========================================= */

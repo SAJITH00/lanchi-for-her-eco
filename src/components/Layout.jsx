@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
+import MobileBottomNav from './MobileBottomNav';
 import Footer from './Footer';
 import { useApp } from '../context/AppContext';
 
@@ -28,12 +29,15 @@ export default function Layout() {
       <Navbar />
 
       {/* Main Page Content */}
-      <main className="flex-1">
+      <main className="flex-1 pb-[calc(env(safe-area-inset-bottom,0px)+68px)] lg:pb-0">
         <Outlet />
       </main>
 
       {/* Shared Unified Footer */}
       <Footer />
+
+      {/* Mobile Bottom Navigation */}
+      <MobileBottomNav />
     </div>
   );
 }

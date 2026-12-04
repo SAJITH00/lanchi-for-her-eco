@@ -5,6 +5,7 @@ import introImage from '../assets/images/mkdlanchi.jpg';
 const INTRO_STORAGE_KEY = 'lanchi_intro_seen_v1';
 
 export default function IntroScreen() {
+  return null;
   // Check localStorage once on initial boot
   const [shouldShow, setShouldShow] = useState(() => {
     try {

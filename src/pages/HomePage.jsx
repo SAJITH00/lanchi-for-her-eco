@@ -1,10 +1,11 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './HomePage.css';
+import DiagonalHeroGallery from '../components/DiagonalHeroGallery';
+import '../components/DiagonalHeroGallery.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,6 +14,16 @@ export default function HomePage() {
 
   const homeRef = useRef(null);
   const [selectedFilter, setSelectedFilter] = useState('All new');
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const filterPills = [
     'All new',
@@ -36,244 +47,453 @@ export default function HomePage() {
       return;
     }
 
-    const ctx = gsap.context(() => {
-      // Hero entrance choreography
-      const hero = gsap.timeline({
-        delay: 0.1,
-        defaults: { ease: 'power3.out' }
-      });
+    const mm = gsap.matchMedia();
+    
+    // Mobile animations - faster, simpler
+    mm.add('(max-width: 1023px)', () => {
+      const ctx = gsap.context(() => {
+        // Hero entrance - faster on mobile
+        const hero = gsap.timeline({
+          delay: 0.05,
+          defaults: { ease: 'power2.out' }
+        });
 
-      hero
-        .fromTo(
-          '.hero-tag',
-          { y: 25, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 0.7 }
-        )
-        .fromTo(
-          '.hero-title',
-          { y: 70, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 1 }
-        )
-        .fromTo(
-          '.hero-description',
-          { y: 35, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 0.8 },
-          '-=0.6'
-        )
-        .fromTo(
-          '.hero-buttons',
-          { y: 30, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 0.8 },
-          '-=0.5'
-        )
-        .fromTo(
-          '.hero-stats > div',
-          { y: 25, autoAlpha: 0 },
+        hero
+          .fromTo(
+            '.hero-tag',
+            { y: 15, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.4 }
+          )
+          .fromTo(
+            '.hero-title',
+            { y: 40, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.6 },
+            '-=0.2'
+          )
+          .fromTo(
+            '.hero-description',
+            { y: 20, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.5 },
+            '-=0.3'
+          )
+          .fromTo(
+            '.hero-buttons',
+            { y: 20, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.5 },
+            '-=0.3'
+          )
+          .fromTo(
+            '.hero-stats > div',
+            { y: 15, autoAlpha: 0 },
+            {
+              y: 0,
+              autoAlpha: 1,
+              duration: 0.4,
+              stagger: 0.08
+            },
+            '-=0.2'
+          )
+          .fromTo(
+            '.lanchi-diagonal-viewport',
+            { autoAlpha: 0 },
+            {
+              autoAlpha: 1,
+              duration: 0.6,
+              ease: 'power2.out'
+            },
+            '-=0.6'
+          );
+
+        // Simplified scroll reveal for mobile
+        gsap.utils.toArray('.reveal-up').forEach(element => {
+          gsap.fromTo(
+            element,
+            {
+              y: 40,
+              autoAlpha: 0
+            },
+            {
+              y: 0,
+              autoAlpha: 1,
+              duration: 0.6,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: element,
+                start: 'top 90%',
+                toggleActions: 'play none none none'
+              }
+            }
+          );
+        });
+
+        // Promo cards - no scale animation on mobile
+        gsap.fromTo(
+          '.promo-card',
+          {
+            y: 50,
+            autoAlpha: 0
+          },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.7,
+            stagger: 0.15,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: '.promo-grid',
+              start: 'top 85%',
+              toggleActions: 'play none none none'
+            }
+          }
+        );
+
+        // Category cards - simpler
+        gsap.fromTo(
+          '.category-card',
+          {
+            y: 50,
+            autoAlpha: 0
+          },
           {
             y: 0,
             autoAlpha: 1,
             duration: 0.6,
-            stagger: 0.15
-          },
-          '-=0.4'
-        )
-        .fromTo(
-          '.hero-image',
-          { scale: 1.15, autoAlpha: 0, x: 50 },
-          {
-            scale: 1,
-            autoAlpha: 1,
-            x: 0,
-            duration: 1.3,
-            ease: 'power2.out'
-          },
-          '-=1.3'
-        )
-        .fromTo(
-          '.hero-product-label',
-          { y: 30, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 0.8 },
-          '-=0.5'
+            stagger: {
+              amount: 0.4,
+              from: 'start'
+            },
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: '.category-grid',
+              start: 'top 85%',
+              toggleActions: 'play none none none'
+            }
+          }
         );
 
-      // Hero image floating movement
-      gsap.to('.hero-image', {
-        y: -12,
-        duration: 3,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut'
-      });
-
-      // General scroll reveal animations
-      gsap.utils.toArray('.reveal-up').forEach(element => {
+        // New arrival heading
         gsap.fromTo(
-          element,
+          '.arrival-heading',
+          { x: -40, autoAlpha: 0 },
           {
-            y: 65,
+            x: 0,
+            autoAlpha: 1,
+            duration: 0.6,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: '.arrival-heading',
+              start: 'top 85%',
+              toggleActions: 'play none none none'
+            }
+          }
+        );
+
+        // Product card entrance - simpler
+        gsap.fromTo(
+          '.product-card',
+          {
+            y: 60,
+            autoAlpha: 0
+          },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.6,
+            stagger: 0.08,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: '.product-grid',
+              start: 'top 85%',
+              toggleActions: 'play none none none'
+            }
+          }
+        );
+
+        // Testimonials - simpler
+        gsap.fromTo(
+          '.testimonial-card',
+          { y: 40, autoAlpha: 0 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.6,
+            stagger: 0.15,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: '.testimonial-grid',
+              start: 'top 85%',
+              toggleActions: 'play none none none'
+            }
+          }
+        );
+
+        // Brand story
+        gsap.fromTo(
+          '.story-content > *',
+          {
+            y: 35,
+            autoAlpha: 0
+          },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.6,
+            stagger: 0.12,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: '.story-content',
+              start: 'top 80%',
+              toggleActions: 'play none none none'
+            }
+          }
+        );
+
+        // Reduce scrub on mobile for performance
+        gsap.to('.story-decoration', {
+          y: -40,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.brand-story',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 2
+          }
+        });
+
+        ScrollTrigger.refresh();
+      }, homeRef);
+
+      return () => ctx.revert();
+    });
+
+    // Desktop animations - original behavior
+    mm.add('(min-width: 1024px)', () => {
+      const ctx = gsap.context(() => {
+        // Hero entrance choreography
+        const hero = gsap.timeline({
+          delay: 0.1,
+          defaults: { ease: 'power3.out' }
+        });
+
+        hero
+          .fromTo(
+            '.hero-tag',
+            { y: 25, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.7 }
+          )
+          .fromTo(
+            '.hero-title',
+            { y: 70, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 1 }
+          )
+          .fromTo(
+            '.hero-description',
+            { y: 35, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.8 },
+            '-=0.6'
+          )
+          .fromTo(
+            '.hero-buttons',
+            { y: 30, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.8 },
+            '-=0.5'
+          )
+          .fromTo(
+            '.hero-stats > div',
+            { y: 25, autoAlpha: 0 },
+            {
+              y: 0,
+              autoAlpha: 1,
+              duration: 0.6,
+              stagger: 0.15
+            },
+            '-=0.4'
+          )
+          .fromTo(
+            '.lanchi-diagonal-viewport',
+            { autoAlpha: 0 },
+            {
+              autoAlpha: 1,
+              duration: 1.3,
+              ease: 'power2.out'
+            },
+            '-=1.3'
+          )
+          .fromTo(
+            '.hero-product-label',
+            { y: 30, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.8 },
+            '-=0.5'
+          );
+
+        // General scroll reveal animations
+        gsap.utils.toArray('.reveal-up').forEach(element => {
+          gsap.fromTo(
+            element,
+            {
+              y: 65,
+              autoAlpha: 0
+            },
+            {
+              y: 0,
+              autoAlpha: 1,
+              duration: 0.9,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: element,
+                start: 'top 88%',
+                toggleActions: 'play none none reverse'
+              }
+            }
+          );
+        });
+
+        // Promo cards
+        gsap.fromTo(
+          '.promo-card',
+          {
+            y: 90,
+            autoAlpha: 0,
+            scale: 0.95
+          },
+          {
+            y: 0,
+            autoAlpha: 1,
+            scale: 1,
+            duration: 1,
+            stagger: 0.2,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: '.promo-grid',
+              start: 'top 85%',
+              toggleActions: 'play none none reverse'
+            }
+          }
+        );
+
+        // Category cards stagger animation
+        gsap.fromTo(
+          '.category-card',
+          {
+            y: 80,
+            autoAlpha: 0,
+            scale: 0.92
+          },
+          {
+            y: 0,
+            autoAlpha: 1,
+            scale: 1,
+            duration: 0.8,
+            stagger: {
+              amount: 0.7,
+              from: 'start'
+            },
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: '.category-grid',
+              start: 'top 85%',
+              toggleActions: 'play none none reverse'
+            }
+          }
+        );
+
+        // New arrival heading
+        gsap.fromTo(
+          '.arrival-heading',
+          { x: -70, autoAlpha: 0 },
+          {
+            x: 0,
+            autoAlpha: 1,
+            duration: 1,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: '.arrival-heading',
+              start: 'top 85%',
+              toggleActions: 'play none none reverse'
+            }
+          }
+        );
+
+        // Product card entrance
+        gsap.fromTo(
+          '.product-card',
+          {
+            y: 100,
+            autoAlpha: 0,
+            scale: 0.94
+          },
+          {
+            y: 0,
+            autoAlpha: 1,
+            scale: 1,
+            duration: 0.85,
+            stagger: 0.13,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: '.product-grid',
+              start: 'top 85%',
+              toggleActions: 'play none none reverse'
+            }
+          }
+        );
+
+        // Testimonials animation
+        gsap.fromTo(
+          '.testimonial-card',
+          { y: 65, autoAlpha: 0, rotateX: 8 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            rotateX: 0,
+            duration: 0.9,
+            stagger: 0.2,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: '.testimonial-grid',
+              start: 'top 85%',
+              toggleActions: 'play none none reverse'
+            }
+          }
+        );
+
+        // Brand story
+        gsap.fromTo(
+          '.story-content > *',
+          {
+            y: 55,
             autoAlpha: 0
           },
           {
             y: 0,
             autoAlpha: 1,
             duration: 0.9,
+            stagger: 0.18,
             ease: 'power3.out',
             scrollTrigger: {
-              trigger: element,
-              start: 'top 88%',
+              trigger: '.story-content',
+              start: 'top 80%',
               toggleActions: 'play none none reverse'
             }
           }
         );
-      });
 
-      // Promo cards
-      gsap.fromTo(
-        '.promo-card',
-        {
-          y: 90,
-          autoAlpha: 0,
-          scale: 0.95
-        },
-        {
-          y: 0,
-          autoAlpha: 1,
-          scale: 1,
-          duration: 1,
-          stagger: 0.2,
-          ease: 'power3.out',
+        // Background decorative movement
+        gsap.to('.story-decoration', {
+          y: -70,
+          ease: 'none',
           scrollTrigger: {
-            trigger: '.promo-grid',
-            start: 'top 85%',
-            toggleActions: 'play none none reverse'
+            trigger: '.brand-story',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1
           }
-        }
-      );
+        });
 
-      // Category cards stagger animation
-      gsap.fromTo(
-        '.category-card',
-        {
-          y: 80,
-          autoAlpha: 0,
-          scale: 0.92
-        },
-        {
-          y: 0,
-          autoAlpha: 1,
-          scale: 1,
-          duration: 0.8,
-          stagger: {
-            amount: 0.7,
-            from: 'start'
-          },
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '.category-grid',
-            start: 'top 85%',
-            toggleActions: 'play none none reverse'
-          }
-        }
-      );
+        ScrollTrigger.refresh();
+      }, homeRef);
 
-      // New arrival heading
-      gsap.fromTo(
-        '.arrival-heading',
-        { x: -70, autoAlpha: 0 },
-        {
-          x: 0,
-          autoAlpha: 1,
-          duration: 1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '.arrival-heading',
-            start: 'top 85%',
-            toggleActions: 'play none none reverse'
-          }
-        }
-      );
-
-      // Product card entrance
-      gsap.fromTo(
-        '.product-card',
-        {
-          y: 100,
-          autoAlpha: 0,
-          scale: 0.94
-        },
-        {
-          y: 0,
-          autoAlpha: 1,
-          scale: 1,
-          duration: 0.85,
-          stagger: 0.13,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '.product-grid',
-            start: 'top 85%',
-            toggleActions: 'play none none reverse'
-          }
-        }
-      );
-
-      // Testimonials animation
-      gsap.fromTo(
-        '.testimonial-card',
-        { y: 65, autoAlpha: 0, rotateX: 8 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          rotateX: 0,
-          duration: 0.9,
-          stagger: 0.2,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '.testimonial-grid',
-            start: 'top 85%',
-            toggleActions: 'play none none reverse'
-          }
-        }
-      );
-
-      // Brand story
-      gsap.fromTo(
-        '.story-content > *',
-        {
-          y: 55,
-          autoAlpha: 0
-        },
-        {
-          y: 0,
-          autoAlpha: 1,
-          duration: 0.9,
-          stagger: 0.18,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '.story-content',
-            start: 'top 80%',
-            toggleActions: 'play none none reverse'
-          }
-        }
-      );
-
-      // Background decorative movement
-      gsap.to('.story-decoration', {
-        y: -70,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.brand-story',
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 1
-        }
-      });
-
-      // Refresh measurements after images load
-      ScrollTrigger.refresh();
-
-    }, homeRef);
-
-    return () => ctx.revert();
+      return () => ctx.revert();
+    });
   }, []);
 
   // =========================================
@@ -336,133 +556,160 @@ export default function HomePage() {
 
   return (
     <div ref={homeRef} className="lanchi-home">
-      <main className="home-content">
+      <div className="home-content">
+        <div className="sticky-scroll-container">
 
-        {/* =====================================
-            HERO SECTION
-        ====================================== */}
+          {/* HERO SECTION - Sticky */}
+        <section id="home" className="hero-section sticky-hero bg-cream">
+            <div className="container grid grid-cols-1 items-center gap-10 py-12 lg:grid-cols-12 lg:gap-12 lg:py-20">
 
-        <section id="home" className="hero-section border-b border-line bg-cream">
-          <div className="container grid grid-cols-1 items-center gap-10 py-12 lg:grid-cols-12 lg:gap-12 lg:py-20">
+              {/* MOBILE HERO LAYOUT - RESTORED */}
+              <div className="lg:hidden flex flex-col gap-6">
+                {/* Foreground Content */}
+                <div className="relative z-10 flex flex-col gap-6 px-4 text-center">
+                  <p className="hero-tag mb-2 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-micro text-[#7C5728]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
+                    New season collection 2026
+                  </p>
 
-            <div className="lg:col-span-5">
-              <p className="hero-tag mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-micro text-[#7C5728]">
-                <span className="size-1.5 rounded-full bg-secondary" />
-                New season collection 2026
-              </p>
+                  <h1 className="hero-title font-display text-4xl font-semibold leading-tight text-ink">
+                    Elegance <em className="font-normal text-[#8B5037]">redefined</em> for every woman
+                  </h1>
+                  
 
-              <h1 className="hero-title font-display text-5xl font-semibold leading-tight text-ink lg:text-[56px] lg:leading-[64px]">
-                Elegance <em className="font-normal text-primary">redefined</em> for every woman
-              </h1>
+                  <p className="hero-description mt-2 text-sm leading-relaxed text-umber">
+                    Serene luxury woven into modern silhouettes. Modest wardrobe staples designed with tactile silks, flowing linens and timeless grace.
+                  </p>
 
-              <p className="hero-description mt-6 max-w-lg text-base leading-relaxed text-umber">
-                Serene luxury woven into modern silhouettes. Modest wardrobe staples designed with tactile silks, flowing linens and timeless grace.
-              </p>
+                  <div className="hero-buttons mt-4 flex flex-col gap-3 sm:flex-row justify-center">
+                    <Link to="/category" className="luxury-button rounded-lg bg-[#8B5037] px-7 py-3.5 text-[13px] font-semibold uppercase tracking-label text-white shadow-sm">
+                      Shop collection
+                    </Link>
 
-              <div className="hero-buttons mt-8 flex flex-wrap gap-4">
-                <Link to="/category" className="luxury-button rounded-lg bg-primary px-7 py-3.5 text-[13px] font-semibold uppercase tracking-label text-white shadow-sm">
-                  Shop collection
-                </Link>
-
-                <Link to="/models" className="luxury-button rounded-lg border border-primary px-7 py-3.5 text-[13px] font-semibold uppercase tracking-label text-primary">
-                  Explore lookbook
-                </Link>
-              </div>
-
-              <dl className="hero-stats mt-10 grid grid-cols-3 gap-6 border-t border-line pt-8">
-                <div>
-                  <dd className="font-display text-xl font-semibold text-primary">Silk & linen</dd>
-                  <dd className="text-xs text-muted">Breathable fabrics</dd>
-                </div>
-                <div>
-                  <dd className="font-display text-xl font-semibold text-primary">Tailored</dd>
-                  <dd className="text-xs text-muted">Modest drape</dd>
-                </div>
-                <div>
-                  <dd className="font-display text-xl font-semibold text-primary">Artisan</dd>
-                  <dd className="text-xs text-muted">Hand-finished</dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className="relative lg:col-span-7">
-              <div className="hero-image-wrapper relative aspect-[4/5] overflow-hidden rounded-xl border border-line bg-white shadow-ambient sm:aspect-[16/13] lg:aspect-[5/4]">
-                <img
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBmSkZQzPhKslodhBX1Kmp6iT5KZZ31b__GLRuuxh8Jst1_vvANBZRT1LgvhsSBr8MXpL7bsO63BiuuepL_JO7PmOvhZuU2VTyQtSmzGknf0lpeMxZIrdolcgefthI6UQM_O-NYtRlBqfBMuZiSxLPwCHtF1bT6PIVGZuOuYIduK4C6oaBN8flvIxbiqS3Flm5b3SbwK04Er1zQE_l6zo32v1U2G4zU5fJzReQN7Eq"
-                  alt="Model wearing a terracotta and champagne silk abaya"
-                  className="size-full object-cover object-top"
-                />
-
-                <div className="hero-product-label absolute inset-x-4 bottom-4 flex items-center justify-between rounded-lg border border-line bg-white/90 p-4 backdrop-blur-md sm:inset-x-6 sm:bottom-6">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-micro text-[#7C5728]">
-                      Capsule exclusive
-                    </p>
-                    <p className="text-sm font-semibold">
-                      The Terra Flora Silk Abaya
-                    </p>
+                    <Link to="/models" className="luxury-button rounded-lg border-2 border-[#8B5037] bg-transparent px-7 py-3.5 text-[13px] font-semibold uppercase tracking-label text-[#8B5037] hover:bg-[#8B5037]/10">
+                      Explore lookbook
+                    </Link>
                   </div>
-                  <p className="font-semibold text-primary">₹1,899</p>
+                </div>
+
+                {/* Diagonal Hero Gallery below text */}
+                <div className="relative h-[400px] w-full overflow-hidden rounded-xl border border-line bg-cream">
+                  <DiagonalHeroGallery />
                 </div>
               </div>
+
+              {/* DESKTOP TEXT LAYOUT - RESTORED */}
+              <div className="hidden lg:col-span-5 lg:block">
+                <p className="hero-tag mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-micro text-[#7C5728]">
+                  <span className="size-1.5 rounded-full bg-secondary" />
+                  New season collection 2026
+                </p>
+
+                <h1 className="hero-title font-display text-5xl font-semibold leading-tight text-ink lg:text-[56px] lg:leading-[64px]">
+                  Elegance <em className="font-normal text-primary">redefined</em> for every woman
+                </h1>
+                
+
+                <p className="hero-description mt-6 max-w-lg text-base leading-relaxed text-umber">
+                  Serene luxury woven into modern silhouettes. Modest wardrobe staples designed with tactile silks, flowing linens and timeless grace.
+                </p>
+
+                <div className="hero-buttons mt-8 flex flex-wrap gap-4">
+                  <Link to="/category" className="luxury-button rounded-lg bg-primary px-7 py-3.5 text-[13px] font-semibold uppercase tracking-label text-white shadow-sm">
+                    Shop collection
+                  </Link>
+
+                  <Link to="/models" className="luxury-button rounded-lg border border-primary px-7 py-3.5 text-[13px] font-semibold uppercase tracking-label text-primary">
+                    Explore lookbook
+                  </Link>
+                </div>
+
+                <dl className="hero-stats mt-10 grid grid-cols-3 gap-6 border-t border-line pt-8">
+                  <div>
+                    <dd className="font-display text-xl font-semibold text-primary">Silk & linen</dd>
+                    <dd className="text-xs text-muted">Breathable fabrics</dd>
+                  </div>
+                  <div>
+                    <dd className="font-display text-xl font-semibold text-primary">Tailored</dd>
+                    <dd className="text-xs text-muted">Modest drape</dd>
+                  </div>
+                  <div>
+                    <dd className="font-display text-xl font-semibold text-primary">Artisan</dd>
+                    <dd className="text-xs text-muted">Hand-finished</dd>
+                  </div>
+                </dl>
+              </div>
+
+              {/* DESKTOP HERO LAYOUT - RESTORED */}
+              <div className="hidden lg:block lg:col-span-7">
+                <div className="relative aspect-[5/4] overflow-hidden rounded-xl border border-line bg-cream shadow-ambient">
+                  <DiagonalHeroGallery />
+
+                  {/* Floating product label for GSAP target */}
+                  <div className="hero-product-label absolute bottom-6 left-6 z-10 rounded-lg bg-white/90 p-3 shadow-lift backdrop-blur-sm">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-primary">New Season</p>
+                    <p className="text-sm font-semibold text-ink">Premium Collection 2026</p>
+                  </div>
+                </div>
+              </div>
+
             </div>
+          </section>
+
+          {/* PROMO SECTION - Scroll foreground (covers hero on scroll) */}
+          <div className="scroll-foreground">
+            <section className="promo-section overlay-promo py-16 bg-white">
+              <div className="container">
+                <div className="promo-grid grid grid-cols-1 gap-8 md:grid-cols-2">
+
+                  <div className="promo-card relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-xl bg-primary p-8 text-white shadow-ambient md:p-12">
+                    <div className="relative z-10 max-w-sm">
+                      <p className="mb-4 inline-flex rounded-full bg-secondary-fixed px-3 py-1 text-[11px] font-semibold uppercase text-[#2A1700]">
+                        Festive edit
+                      </p>
+                      <h2 className="font-display text-3xl font-medium leading-snug md:text-4xl">
+                        Luxury abayas & silks, up to 40% off
+                      </h2>
+                      <p className="mt-3 text-sm leading-relaxed text-[#FFD0BE]">
+                        Hand-embellished sleeves, breathable silk and beautiful designs for special occasions.
+                      </p>
+                    </div>
+
+                    <div className="relative z-10 mt-8">
+                      <Link to="/category?cat=abaya" className="luxury-button inline-flex rounded-full bg-white px-6 py-3 text-[13px] font-semibold uppercase text-primary">
+                        Shop festive edit
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="promo-card relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-xl border border-line bg-cream p-8 text-ink shadow-ambient md:p-12">
+                    <div className="relative z-10 max-w-sm">
+                      <p className="mb-4 inline-flex rounded-full border border-line bg-white px-3 py-1 text-[11px] font-semibold uppercase text-[#7C5728]">
+                        Capsule 2026
+                      </p>
+                      <h2 className="font-display text-3xl font-medium leading-snug md:text-4xl">
+                        Tactile neutrals & draped silhouettes
+                      </h2>
+                      <p className="mt-3 text-sm leading-relaxed text-umber">
+                        Organic linens and airy cotton co-ords designed for serene everyday comfort.
+                      </p>
+                    </div>
+
+                    <div className="relative z-10 mt-8">
+                      <Link to="/category?cat=coord" className="luxury-button inline-flex rounded-full bg-primary px-6 py-3 text-[13px] font-semibold uppercase text-white">
+                        Discover capsule
+                      </Link>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </section>
           </div>
-        </section>
 
-        {/* =====================================
-            PROMO CARDS
-        ====================================== */}
+        </div> {/* end sticky-scroll-container */}
 
-        <section className="container py-16">
-          <div className="promo-grid grid grid-cols-1 gap-8 md:grid-cols-2">
-
-            <div className="promo-card relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-xl bg-primary p-8 text-white shadow-ambient md:p-12">
-              <div className="relative z-10 max-w-sm">
-                <p className="mb-4 inline-flex rounded-full bg-secondary-fixed px-3 py-1 text-[11px] font-semibold uppercase text-[#2A1700]">
-                  Festive edit
-                </p>
-                <h2 className="font-display text-3xl font-medium leading-snug md:text-4xl">
-                  Luxury abayas & silks, up to 40% off
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#FFD0BE]">
-                  Hand-embellished sleeves, breathable silk and beautiful designs for special occasions.
-                </p>
-              </div>
-
-              <div className="relative z-10 mt-8">
-                <Link to="/category?cat=abaya" className="luxury-button inline-flex rounded-full bg-white px-6 py-3 text-[13px] font-semibold uppercase text-primary">
-                  Shop festive edit
-                </Link>
-              </div>
-            </div>
-
-            <div className="promo-card relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-xl border border-line bg-cream p-8 text-ink shadow-ambient md:p-12">
-              <div className="relative z-10 max-w-sm">
-                <p className="mb-4 inline-flex rounded-full border border-line bg-white px-3 py-1 text-[11px] font-semibold uppercase text-[#7C5728]">
-                  Capsule 2026
-                </p>
-                <h2 className="font-display text-3xl font-medium leading-snug md:text-4xl">
-                  Tactile neutrals & draped silhouettes
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-umber">
-                  Organic linens and airy cotton co-ords designed for serene everyday comfort.
-                </p>
-              </div>
-
-              <div className="relative z-10 mt-8">
-                <Link to="/category?cat=coord" className="luxury-button inline-flex rounded-full bg-primary px-6 py-3 text-[13px] font-semibold uppercase text-white">
-                  Discover capsule
-                </Link>
-              </div>
-            </div>
-
-          </div>
-        </section>
-
-        {/* =====================================
-            CATEGORIES
-        ====================================== */}
-
+        {/* Subsequent sections - outside sticky wrapper */}
         <section className="container border-b border-line pb-16">
           <div className="mb-10 text-center reveal-up">
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-micro text-[#7C5728]">
@@ -502,10 +749,6 @@ export default function HomePage() {
           </ul>
         </section>
 
-        {/* =====================================
-            NEW ARRIVALS
-        ====================================== */}
-
         <section id="new-arrivals" className="container border-b border-line py-20">
 
           <div className="arrival-heading mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -525,8 +768,6 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* FILTERS */}
-
           <div role="group" aria-label="Filter new arrivals" className="no-scrollbar mb-8 flex gap-2 overflow-x-auto pb-2">
             {filterPills.map(pill => (
               <button
@@ -543,10 +784,8 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* PRODUCTS */}
-
-<ul className="product-grid grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-6">      
-        {filteredProducts.map(product => {
+          <ul className="product-grid grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+            {filteredProducts.map(product => {
               const inWish = isInWishlist(product.id);
 
               return (
@@ -570,8 +809,7 @@ export default function HomePage() {
                       type="button"
                       onClick={() => toggleWishlist(product)}
                       aria-label={`Wishlist ${product.name}`}
-                      className={`wishlist-button absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-sm ${inWish ? 'text-primary' : 'text-ink'
-                        }`}
+                      className={`wishlist-button absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-sm ${inWish ? 'text-primary' : 'text-ink'}`}
                     >
                       <span className="material-symbols-outlined text-[19px]">
                         {inWish ? 'favorite' : 'favorite_border'}
@@ -661,10 +899,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* =====================================
-            TESTIMONIALS
-        ====================================== */}
-
         <section className="bg-cream border-b border-line py-20">
           <div className="container">
             <div className="mb-10 text-center reveal-up">
@@ -703,21 +937,17 @@ export default function HomePage() {
                     <p className="text-sm italic leading-relaxed text-umber">
                       "{t.review}"
                     </p>
-                  </div>
 
-                  <p className="mt-5 flex items-center gap-1.5 border-t border-line pt-3 text-xs font-medium text-primary">
-                    <span className="material-symbols-outlined text-[14px]">check_circle</span>
-                    Purchased: {t.product}
-                  </p>
+                    <p className="mt-5 flex items-center gap-1.5 border-t border-line pt-3 text-xs font-medium text-primary">
+                      <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                      Purchased: {t.product}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
-
-        {/* =====================================
-            BRAND STORY
-        ====================================== */}
 
         <section id="about" className="brand-story relative overflow-hidden bg-cream py-28 md:py-36">
 
@@ -751,7 +981,7 @@ export default function HomePage() {
           </div>
         </section>
 
-      </main>
+      </div>
     </div>
   );
 }
