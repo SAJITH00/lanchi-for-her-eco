@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
 
 export default function ProductPage() {
   const { addToCart, toggleWishlist, isInWishlist } = useApp();
+  const { trackProduct } = useRecentlyViewed();
   const navigate = useNavigate();
 
   const product = {
@@ -29,6 +31,11 @@ export default function ProductPage() {
     ],
     sizes: ['S (Bust 36")', 'M (Bust 38")', 'L (Bust 40")', 'XL (Bust 42")', 'Custom Tailored']
   };
+
+  // Track view on mount
+  useEffect(() => {
+    trackProduct(product.id);
+  }, [trackProduct, product.id]);
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedColor, setSelectedColor] = useState(product.colors[0].name);

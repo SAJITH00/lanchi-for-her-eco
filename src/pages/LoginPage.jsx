@@ -1,12 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
 import lanchiBuildingImg from '../assets/images/lanchibuilding.jpg';
 
 export default function LoginPage() {
   const { showToast } = useApp();
+  const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const from = location.state?.from?.pathname || '/';
 
   const [mode, setMode] = useState('signin'); // 'signin' or 'signup'
   const [showPassword, setShowPassword] = useState(false);
@@ -147,12 +152,14 @@ export default function LoginPage() {
     }
 
     if (mode === 'signin') {
+      login({ id: Date.now(), email: formData.email, name: formData.email.split('@')[0] });
       showToast(`Welcome back, ${formData.email}!`, 'success');
     } else {
+      login({ id: Date.now(), email: formData.email, name: formData.name });
       showToast(`Welcome to LANCHI FOR HER, ${formData.name || 'valued member'}!`, 'success');
     }
 
-    navigate('/');
+    navigate(from, { replace: true });
   };
 
   // Google Sign-In interaction

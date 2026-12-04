@@ -1,0 +1,208 @@
+/* =========================================
+   LANCHI - SIMPLE ORDER TRACKING
+========================================= */
+
+.lanchi-order-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Tracking wrapper */
+
+.lanchi-simple-tracking {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 20px 0;
+  box-sizing: border-box;
+  border-top: 1px solid #EDE5DD;
+}
+
+/* Six equal tracking columns */
+
+.lanchi-simple-stages {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Individual stage */
+
+.lanchi-simple-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+
+/* Connecting line */
+
+.lanchi-simple-stage:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  width: 100%;
+  height: 3px;
+  background: #E8DCCF;
+  z-index: 0;
+}
+
+/* Completed connecting line */
+
+.lanchi-simple-stage.has-completed-line::after {
+  background: #8B5037;
+}
+
+/* Default circle */
+
+.lanchi-simple-circle {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid #E8DCCF;
+  background: #F0EDE9;
+  color: #9B8B7F;
+  font-size: 12px;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+/* Completed and current stages */
+
+.lanchi-simple-stage.is-reached .lanchi-simple-circle {
+  background: #8B5037;
+  border-color: #8B5037;
+  color: #FFFFFF;
+}
+
+/* Current stage highlight */
+
+.lanchi-simple-stage.is-current .lanchi-simple-circle {
+  box-shadow: 0 0 0 4px rgba(139, 80, 55, 0.15);
+}
+
+/* Stage labels */
+
+.lanchi-simple-label {
+  display: block;
+  width: 100%;
+  padding: 0 3px;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #9B8B7F;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.lanchi-simple-stage.is-reached .lanchi-simple-label {
+  color: #8B5037;
+}
+
+.lanchi-simple-stage.is-current .lanchi-simple-label {
+  font-weight: 700;
+}
+
+/* Status description */
+
+.lanchi-simple-description {
+  padding: 12px;
+  margin: 0 0 12px;
+  background: #F5EDE5;
+  border-radius: 8px;
+  color: #7A6A5E;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+/* =========================================
+   MOBILE RESPONSIVE TRACKING
+========================================= */
+
+@media (max-width: 640px) {
+
+  .lanchi-simple-tracking {
+    padding: 16px 0;
+  }
+
+  .lanchi-simple-stage {
+    gap: 8px;
+  }
+
+  .lanchi-simple-circle {
+    width: 26px;
+    height: 26px;
+    font-size: 10px;
+  }
+
+  .lanchi-simple-circle svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .lanchi-simple-stage:not(:last-child)::after {
+    top: 12px;
+    height: 2px;
+  }
+
+  .lanchi-simple-label {
+    font-size: 9px;
+    padding: 0 2px;
+  }
+
+  .lanchi-simple-stage.is-current .lanchi-simple-circle {
+    box-shadow: 0 0 0 3px rgba(139, 80, 55, 0.15);
+  }
+
+  .lanchi-simple-description {
+    font-size: 11px;
+    padding: 10px;
+  }
+}
+
+/* Very small mobile screens */
+
+@media (max-width: 360px) {
+
+  .lanchi-simple-stages {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .lanchi-simple-stage {
+    flex-direction: row;
+    align-items: center;
+    min-height: 44px;
+    gap: 12px;
+  }
+
+  .lanchi-simple-label {
+    text-align: left;
+    font-size: 12px;
+    padding: 0;
+  }
+
+  .lanchi-simple-stage:not(:last-child)::after {
+    top: 22px;
+    left: 12px;
+    width: 2px;
+    height: 100%;
+  }
+}

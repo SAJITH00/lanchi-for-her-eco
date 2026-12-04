@@ -1,13 +1,15 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function MobileBottomNav() {
+  const { isAuthenticated } = useAuth();
   const navItems = [
     { label: 'Home', path: '/', icon: 'home' },
     { label: 'Shop', path: '/category', icon: 'storefront' },
     { label: 'Models', path: '/models', icon: 'person' },
     { label: 'Contact', path: '/contact', icon: 'call' },
-    { label: 'Account', path: '/login', icon: 'person_outline' }
+    { label: 'Account', path: isAuthenticated ? '/account' : '/login', icon: 'person_outline' }
   ];
 
   return (

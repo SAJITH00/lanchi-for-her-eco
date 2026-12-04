@@ -2,6 +2,7 @@
 import React from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
   const {
@@ -13,6 +14,7 @@ export default function Navbar() {
     setSearchQuery
   } = useApp();
 
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   // Navigation items
@@ -21,7 +23,7 @@ export default function Navbar() {
     { label: 'Shop', path: '/category', icon: 'storefront' },
     { label: 'Models', path: '/models', icon: 'person' },
     { label: 'Contact', path: '/contact', icon: 'call' },
-    { label: 'Account', path: '/login', icon: 'person_outline' }
+    { label: 'Account', path: isAuthenticated ? '/account' : '/login', icon: 'person_outline' }
   ];
 
   // Search submit
